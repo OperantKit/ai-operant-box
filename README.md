@@ -103,7 +103,7 @@ G=git+https://github.com/OperantKit
 .venv/bin/python -m pytest
 ```
 
-The anthropic SDK and the `claude` command are not needed for the tests; the one test that loads a local model is skipped unless `llama-cpp-python` is installed and `AOB_GGUF` names a GGUF file. `tests/test_readme_examples.py` runs the example in both READMEs and checks the printed lines.
+The anthropic SDK and the `claude` command are not needed for the tests; the one test that loads a local model is skipped unless `llama-cpp-python` is installed and `AOB_GGUF` names a GGUF file, and the one test that checks the Rust engine is skipped unless `contingency_core` is installed (the commands above do not install it). `tests/test_readme_examples.py` runs the example in both READMEs and checks the printed lines.
 
 ## References
 

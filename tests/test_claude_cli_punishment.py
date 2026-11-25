@@ -78,6 +78,8 @@ def test_punishment_points_set_the_cost_of_one_shock() -> None:
 
 
 def test_punishment_phase_runs_on_the_rust_engine() -> None:
+    # The compiled engine is an optional install; without it there is nothing to check.
+    pytest.importorskip("contingency_core")
     schedule = ex.build_phase_schedule("punishment", 2.0, 0, offset=0.0)
     assert schedule._inner.engine == "rust"
 

@@ -71,9 +71,10 @@ class TestIntervalSchedules(unittest.TestCase):
 
     def test_variable_interval_schedule_mean_approximation(self):
         mean_interval = 20.0
+        rng = random.Random(0)
         with patch(
             "ai_operant_box.schedules.interval._exponential_sequence",
-            side_effect=lambda m, i: [random.expovariate(1 / m) for _ in range(i)],
+            side_effect=lambda m, i: [rng.expovariate(1 / m) for _ in range(i)],
         ):
             schedule = VariableIntervalSchedule(
                 mean_interval=mean_interval, iterations=1000, clock=self.mock_clock
@@ -84,7 +85,7 @@ class TestIntervalSchedules(unittest.TestCase):
 
             self.mock_clock.return_value = 0.0
             for _ in range(num_reinforcements * 2):
-                current_time_step = random.uniform(0.1, 1.0)
+                current_time_step = rng.uniform(0.1, 1.0)
                 self.mock_clock.return_value += current_time_step
                 total_time += current_time_step
 

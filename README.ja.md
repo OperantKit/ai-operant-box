@@ -103,7 +103,7 @@ G=git+https://github.com/OperantKit
 .venv/bin/python -m pytest
 ```
 
-テストに anthropic SDK と `claude` コマンドは要りません。手元のモデルを読み込むテスト 1 つだけは、`llama-cpp-python` が入っていて `AOB_GGUF` が GGUF ファイルを指すとき以外はスキップされます。`tests/test_readme_examples.py` は両方の README の「例」を走らせ、出力された行を照合します。
+テストに anthropic SDK と `claude` コマンドは要りません。手元のモデルを読み込むテスト 1 つだけは、`llama-cpp-python` が入っていて `AOB_GGUF` が GGUF ファイルを指すとき以外はスキップされます。Rust のエンジンを確かめるテスト 1 つは、`contingency_core` が入っているとき以外はスキップされます（上のコマンドでは入りません）。`tests/test_readme_examples.py` は両方の README の「例」を走らせ、出力された行を照合します。
 
 ## 参考文献
 
