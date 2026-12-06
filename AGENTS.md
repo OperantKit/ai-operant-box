@@ -33,13 +33,11 @@ Use behavior-analytic terms: *reinforcer* (not "reward"), *discriminative stimul
 
 ## Why not a 50-line hand-written chamber?
 
-(Moved from README.md. Numbers and conditions unchanged; the variable-schedule bullet was corrected to match `schedules/utils.py`.)
-
 A short loop that asks a model "press or not" and counts presses leaves out what makes the result comparable with animal data:
 
 - **The three-term contingency as an interface.** Every subject implements `sense(SD)`, `act() -> R`, and `learn(SR)` (`ai_operant_box.agent.base.Subject`), so a numerical agent and an LLM run in the same chamber and the same schedule.
 - **A simulated clock.** `VirtualClock` advances by the step size, so interval schedules are timed in session time, not in wall-clock time spent waiting for an API.
-- **Variable and random schedules.** VI, VR, RI, and RR are provided; their values are independent draws from an exponential distribution (`schedules/utils.py`), not the Fleshler-Hoffman (1962) progression.
+- **Variable and random schedules.** VI, VR, RI, and RR are provided. VI and VR values are independent draws from an exponential distribution, rounded to whole numbers (`schedules/utils.py`), not the Fleshler-Hoffman (1962) progression. RR reinforces each response with a constant probability (`schedules/ratio.py`), and RI makes a reinforcer available with a constant probability per unit time, checked each time the schedule is asked for a decision (`schedules/interval.py`).
 - **A dyadic interdependent schedule.** `LeaderFollowerBox` delivers a reinforcer to both subjects when the follower responds within a window after the leader's response, and reports response rates, reinforcement rate, mean IRT, and a synchrony ratio.
 - **The FI scallop model.** `ai_operant_box.analytics.model_fit.ModelFitAnalyzer` fits `P(R | t) = min(1, k * t**2)` to binned response probabilities.
 - **In-context learning history for an LLM subject.** `LLMSubject` sends each earlier stimulus, response, and consequence back to the model as conversation turns.
