@@ -17,15 +17,11 @@ Python 3.11 or newer. ai-operant-box is not on PyPI yet; install it from GitHub.
 pip install git+https://github.com/OperantKit/ai-operant-box
 ```
 
-Cumulative records, the scallop fit, OKL logs, and the two-lever chamber use other OperantKit packages, which are not on PyPI either. Install them from GitHub together; Matplotlib and SciPy come with session-analyzer:
+Cumulative records, the scallop fit, OKL logs, and the two-lever chamber use other OperantKit packages, which are on PyPI. Matplotlib and SciPy come with session-analyzer:
 
 ```bash
-# Until the PyPI release, install from GitHub together with its OperantKit dependencies.
-pip install git+https://github.com/OperantKit/contingency-dsl-py \
-            git+https://github.com/OperantKit/contingency-py \
-            git+https://github.com/OperantKit/experiment-core \
-            git+https://github.com/OperantKit/session-recorder \
-            git+https://github.com/OperantKit/session-analyzer
+pip install operantkit-contingency-py operantkit-experiment-core \
+            operantkit-session-recorder operantkit-session-analyzer
 ```
 
 A Claude model as the subject needs either the `claude` command (Claude Code, logged in) or `pip install anthropic` and `ANTHROPIC_API_KEY`.
@@ -96,10 +92,7 @@ Guidance for AI coding agents is in [AGENTS.md](AGENTS.md).
 
 ```bash
 python -m venv .venv
-G=git+https://github.com/OperantKit
-.venv/bin/python -m pip install --no-deps -e . $G/contingency-dsl-py $G/contingency-py \
-  $G/experiment-core $G/session-recorder $G/session-analyzer
-.venv/bin/python -m pip install numpy matplotlib scipy pytest pytest-cov pytest-asyncio
+.venv/bin/python -m pip install -e ".[test]"
 .venv/bin/python -m pytest
 ```
 

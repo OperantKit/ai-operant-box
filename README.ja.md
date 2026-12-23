@@ -17,15 +17,11 @@ Python 3.11 以上。ai-operant-box はまだ PyPI に公開されていない�
 pip install git+https://github.com/OperantKit/ai-operant-box
 ```
 
-累積記録、スキャロップの当てはめ、OKL ログ、2 本レバーの実験箱は他の OperantKit パッケージを使います。これらも PyPI に無いので、一緒に GitHub から入れます。Matplotlib と SciPy は session-analyzer と一緒に入ります。
+累積記録、スキャロップの当てはめ、OKL ログ、2 本レバーの実験箱は他の OperantKit パッケージを使います。これらは PyPI から入ります。Matplotlib と SciPy は session-analyzer と一緒に入ります。
 
 ```bash
-# PyPI に公開されるまでは、OperantKit の依存と一緒に GitHub から入れる。
-pip install git+https://github.com/OperantKit/contingency-dsl-py \
-            git+https://github.com/OperantKit/contingency-py \
-            git+https://github.com/OperantKit/experiment-core \
-            git+https://github.com/OperantKit/session-recorder \
-            git+https://github.com/OperantKit/session-analyzer
+pip install operantkit-contingency-py operantkit-experiment-core \
+            operantkit-session-recorder operantkit-session-analyzer
 ```
 
 Claude のモデルを被験体にするには、`claude` コマンド (ログイン済みの Claude Code) か、`pip install anthropic` と `ANTHROPIC_API_KEY` のどちらかが要ります。
@@ -96,10 +92,7 @@ AI のコーディングエージェント向けの案内は [AGENTS.md](AGENTS.
 
 ```bash
 python -m venv .venv
-G=git+https://github.com/OperantKit
-.venv/bin/python -m pip install --no-deps -e . $G/contingency-dsl-py $G/contingency-py \
-  $G/experiment-core $G/session-recorder $G/session-analyzer
-.venv/bin/python -m pip install numpy matplotlib scipy pytest pytest-cov pytest-asyncio
+.venv/bin/python -m pip install -e ".[test]"
 .venv/bin/python -m pytest
 ```
 
