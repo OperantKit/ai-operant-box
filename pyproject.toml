@@ -3,7 +3,7 @@ requires = ["hatchling", "hatch-vcs"]
 build-backend = "hatchling.build"
 
 [project]
-name = "ai-operant-box"
+name = "operantkit-ai-operant-box"
 dynamic = ["version"]
 description = "LLM-as-subject simulator: an LLM or a numerical agent is the organism in a discrete-time three-term-contingency (SD-R-SR) operant chamber."
 readme = "README.md"

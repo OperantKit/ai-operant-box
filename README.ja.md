@@ -11,20 +11,19 @@ ai-operant-box は、大規模言語モデル (LLM) や単純な数値エージ�
 ## インストール
 
 
-Python 3.11 以上。ai-operant-box はまだ PyPI に公開されていないので、GitHub から入れます。本体が依存するのは NumPy だけで、数値エージェント、単一レバーの実験箱、下の例が動きます。
+Python 3.11 以上。PyPI から入れます。配布名は `operantkit-ai-operant-box`、import 名は `ai_operant_box`、コマンドは `ai-operant-box` です。本体が依存するのは NumPy だけで、数値エージェント、単一レバーの実験箱、下の例が動きます。
 
 ```bash
-pip install git+https://github.com/OperantKit/ai-operant-box
+pip install operantkit-ai-operant-box
 ```
 
-累積記録、スキャロップの当てはめ、OKL ログ、2 本レバーの実験箱は他の OperantKit パッケージを使います。これらは PyPI から入ります。Matplotlib と SciPy は session-analyzer と一緒に入ります。
+累積記録、スキャロップの当てはめ、OKL ログ、2 本レバーの実験箱は他の OperantKit パッケージと Matplotlib・SciPy を使います。extra を付けると一緒に入ります。
 
 ```bash
-pip install operantkit-contingency-py operantkit-experiment-core \
-            operantkit-session-recorder operantkit-session-analyzer
+pip install "operantkit-ai-operant-box[concurrent,viz,canonical]"
 ```
 
-Claude のモデルを被験体にするには、`claude` コマンド (ログイン済みの Claude Code) か、`pip install anthropic` と `ANTHROPIC_API_KEY` のどちらかが要ります。
+Claude のモデルを被験体にするには、`claude` コマンド (ログイン済みの Claude Code) か、`pip install "operantkit-ai-operant-box[llm]"` と `ANTHROPIC_API_KEY` のどちらかが要ります。
 
 ## 例
 
@@ -96,7 +95,7 @@ python -m venv .venv
 .venv/bin/python -m pytest
 ```
 
-テストに anthropic SDK と `claude` コマンドは要りません。手元のモデルを読み込むテスト 1 つだけは、`llama-cpp-python` が入っていて `AOB_GGUF` が GGUF ファイルを指すとき以外はスキップされます。Rust のエンジンを確かめるテスト 1 つは、`contingency_core` が入っているとき以外はスキップされます（上のコマンドでは入りません）。`tests/test_readme_examples.py` は両方の README の「例」を走らせ、出力された行を照合します。
+テストに anthropic SDK と `claude` コマンドは要りません。手元のモデルを読み込むテスト 1 つだけは、`llama-cpp-python` が入っていて `AOB_GGUF` が GGUF ファイルを指すとき以外はスキップされます。Rust のエンジンを確かめるテスト 1 つは、`contingency_core` が入っているとき以外はスキップされます（contingency-py と一緒に入ります）。`tests/test_readme_examples.py` は両方の README の「例」を走らせ、出力された行を照合します。
 
 ## 参考文献
 

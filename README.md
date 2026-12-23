@@ -11,20 +11,19 @@ ai-operant-box puts a large language model (LLM), or a simple numerical agent, i
 ## Installation
 
 
-Python 3.11 or newer. ai-operant-box is not on PyPI yet; install it from GitHub. The core needs only NumPy and runs the numerical agents, the single-lever chamber, and the example below:
+Python 3.11 or newer. Install from PyPI. The distribution is named `operantkit-ai-operant-box`; the import name is `ai_operant_box` and the command is `ai-operant-box`. The core needs only NumPy and runs the numerical agents, the single-lever chamber, and the example below:
 
 ```bash
-pip install git+https://github.com/OperantKit/ai-operant-box
+pip install operantkit-ai-operant-box
 ```
 
-Cumulative records, the scallop fit, OKL logs, and the two-lever chamber use other OperantKit packages, which are on PyPI. Matplotlib and SciPy come with session-analyzer:
+Cumulative records, the scallop fit, OKL logs, and the two-lever chamber use other OperantKit packages, Matplotlib and SciPy, which the extras install:
 
 ```bash
-pip install operantkit-contingency-py operantkit-experiment-core \
-            operantkit-session-recorder operantkit-session-analyzer
+pip install "operantkit-ai-operant-box[concurrent,viz,canonical]"
 ```
 
-A Claude model as the subject needs either the `claude` command (Claude Code, logged in) or `pip install anthropic` and `ANTHROPIC_API_KEY`.
+A Claude model as the subject needs either the `claude` command (Claude Code, logged in) or `pip install "operantkit-ai-operant-box[llm]"` and `ANTHROPIC_API_KEY`.
 
 ## Example
 
@@ -96,7 +95,7 @@ python -m venv .venv
 .venv/bin/python -m pytest
 ```
 
-The anthropic SDK and the `claude` command are not needed for the tests; the one test that loads a local model is skipped unless `llama-cpp-python` is installed and `AOB_GGUF` names a GGUF file, and the one test that checks the Rust engine is skipped unless `contingency_core` is installed (the commands above do not install it). `tests/test_readme_examples.py` runs the example in both READMEs and checks the printed lines.
+The anthropic SDK and the `claude` command are not needed for the tests; the one test that loads a local model is skipped unless `llama-cpp-python` is installed and `AOB_GGUF` names a GGUF file, and the one test that checks the Rust engine is skipped unless `contingency_core` is installed (it comes with contingency-py). `tests/test_readme_examples.py` runs the example in both READMEs and checks the printed lines.
 
 ## References
 

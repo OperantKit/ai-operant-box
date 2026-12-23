@@ -6,11 +6,10 @@ ai-operant-box is part of OperantKit, a set of Python/Rust packages for designin
 
 ## Install
 
-From a clone (the core package needs only NumPy):
+The core package needs only NumPy:
 
 ```bash
-python -m venv .venv
-.venv/bin/python -m pip install -e .
+pip install operantkit-ai-operant-box
 ```
 
 Optional extras: `llm` (Anthropic SDK for `LLMSubject`), `local` (llama-cpp-python for reading action probabilities from a local GGUF model), `concurrent` (contingency-py for the two-lever concurrent chamber with a changeover delay), `viz` (session-analyzer, matplotlib, SciPy), `canonical` (experiment-core and session-recorder for OKL v1 logs). `test` and `dev` are for developing this package.

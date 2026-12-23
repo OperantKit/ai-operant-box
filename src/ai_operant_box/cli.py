@@ -49,7 +49,7 @@ def _read_version() -> str:
     try:
         from importlib.metadata import version  # py>=3.8
 
-        return version("ai-operant-box")
+        return version("operantkit-ai-operant-box")
     except Exception:
         return "0.0.0"
 
