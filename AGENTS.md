@@ -14,7 +14,7 @@ To run a contingency-dsl schedule against a virtual Poisson subject, use operant
 
 - Every subject implements `sense(SD)`, `act() -> R`, and `learn(SR)`, so a numerical agent and an LLM are interchangeable in `OperantBox` and `LeaderFollowerBox`.
 - `VirtualClock` keeps interval schedules in session time, independent of API latency.
-- VI, VR, RI, and RR values are independent exponential draws (not the Fleshler-Hoffman progression); the two-lever chamber uses contingency-py's schedules.
+- VI, VR, RI, and RR values are independent exponential draws (not the Fleshler-Hoffman progression); the two-lever chamber uses contingency-py's schedules, and `OperantBox` takes one too.
 - `LeaderFollowerBox` delivers a reinforcer to both subjects when the follower responds within a window after the leader's response, and reports response rates, reinforcement rate, mean IRT, and a synchrony ratio.
 - `ModelFitAnalyzer` fits the scallop model `P(R | t) = min(1, k * t**2)` to binned response probabilities.
 - `canonical_sink.mirror_events_to_sink` maps the native event stream to experiment-core events, so session-recorder can write OKL v1.

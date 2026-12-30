@@ -10,7 +10,10 @@ from pathlib import Path
 import pytest
 
 ROOT = Path(__file__).resolve().parent.parent
-READMES = {"README.md": "## Example", "README.ja.md": "## 例"}
+READMES = {
+    "README.md": "## First, one session without a model",
+    "README.ja.md": "## まずは、モデルなしで 1 セッション",
+}
 _PYTHON = re.compile(r"```python\n(.*?)```", re.DOTALL)
 
 

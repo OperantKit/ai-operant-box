@@ -2,32 +2,32 @@
 
 :gb: [English README](README.md)
 
-ai-operant-box は、大規模言語モデル (LLM) や単純な数値エージェントを、動物の代わりに模擬のオペラント実験箱に入れます。被験体はステップごとに弁別刺激 (SD) を示され、反応 (R) し、強化スケジュールが定める結果 (SR) を受け取ります。これが三項随伴性です (Skinner, 1938)。モデルの行動がスケジュールの制御下に入るかを、動物と同じ手続きと指標で問いたい研究者や教員に向けたものです。[OperantKit](https://github.com/OperantKit) の中では、LLM を被験体にするシミュレータを担い、イベントを OKL ログ (OperantKit の平文のイベントログ) として書き出して他のパッケージに渡せます。
+**言語モデルを、オペラント実験箱に入れる。** 動物の代わりにモデルが刺激を見て反応し、スケジュールが定めたときに強化子を受け取ります。残るのは、動物と同じ見方で読める反応の記録です。
 
-- **同じ実験箱にどの被験体も入る。** 数値エージェントと LLM が同じスケジュールで走るので、モデルを参照用の被験体と比べられます。
-- **API の時間ではなくセッションの時間。** 時計は模擬なので、モデルが返事に要した時間は間隔に数えられません。
-- **動物の文献の指標:** FI スキャロップの当てはめ、FI のパタンの指標、一般化マッチング法則。
+<table>
+<tr>
+<td align="center"><img src="docs/assets/fi_scallop.png" width="420" alt="FI 30 秒の累積記録。強化子の後に線が平らになり、また上がる"><br><b>間隔に従うプログラム</b><br>休んで、また速くなる</td>
+<td align="center"><img src="docs/assets/fi_constant.png" width="420" alt="FI 30 秒の累積記録。強化子の後も同じ傾きで上がり続ける"><br><b>間隔に従わないプログラム</b><br>いつも同じ速さ</td>
+</tr>
+</table>
 
-## インストール
+<p align="center"><i>どちらも FI 30 秒の同じ実験箱です。3 つ目の席に、あなたの言語モデルを。(<a href="docs/assets/make_records.py">図のスクリプト</a>)</i></p>
 
-
-Python 3.11 以上。PyPI から入れます。配布名は `operantkit-ai-operant-box`、import 名は `ai_operant_box`、コマンドは `ai-operant-box` です。本体が依存するのは NumPy だけで、数値エージェント、単一レバーの実験箱、下の例が動きます。
+- **モデルの「行動」を測れます。** 何と答えたかではなく、いつ、どれだけ反応したかを記録します。
+- **比べる相手がいます。** 同じ実験箱に、スケジュールに従うプログラムも、従わないプログラムも入ります。
+- **API キーがなくても始められます。** ログイン済みの `claude` コマンドがあれば、Claude のモデルが被験体になります。
+- **手元のモデルなら、反応の確率まで。** 出力のスコアから、レバーを押す確率を 1 ステップごとに直接読みます。
+- **待ち時間は混ざりません。** 時計は模擬なので、モデルが答えるのにかかった時間はセッションの時間に入りません。
 
 ```bash
 pip install operantkit-ai-operant-box
 ```
 
-累積記録、スキャロップの当てはめ、OKL ログ、2 本レバーの実験箱は他の OperantKit パッケージと Matplotlib・SciPy を使います。extra を付けると一緒に入ります。
+Python 3.11 以上で使えます。
 
-```bash
-pip install "operantkit-ai-operant-box[concurrent,viz,canonical]"
-```
+## まずは、モデルなしで 1 セッション
 
-Claude のモデルを被験体にするには、`claude` コマンド (ログイン済みの Claude Code) か、`pip install "operantkit-ai-operant-box[llm]"` と `ANTHROPIC_API_KEY` のどちらかが要ります。
-
-## 例
-
-前の強化子からの経過時間の 2 乗で反応確率が増える数値の被験体 (`P(R) = min(1, k * t**2)`) を、固定時隔 30 秒のスケジュールで 1 秒のステップ 600 回走らせます。LLM も API キーも要りません。
+被験体は小さなプログラムで、前の強化子から時間が経つほど反応の確率が上がります。
 
 ```python
 import random
@@ -60,50 +60,58 @@ print(bins)
 # [1, 5, 12, 30, 54, 60, 60, 60, 60, 80]
 ```
 
-反応は各間隔の初めには少なく、終わりに向かって増えます (FI スキャロップ)。最後の区間には各間隔の強化された反応も入ります。時計は模擬なので、1 秒かからずに終わり、毎回同じ数を出力します。
+最後の行は、間隔を 10 等分した区間ごとの反応数です。初めは少なく、終わりに多い。固定時隔スケジュールのスキャロップです。同じコードは毎回同じ数を出します。
 
-## 何が入っているか
+## 被験体を、言語モデルに替える
 
-| 部品 | 中身 |
+実験箱もスケジュールもそのままで、`subject` を差し替えます。
+
+| 被験体 | 要るもの |
 |---|---|
-| 被験体 (`ai_operant_box.agent`) | `Subject` の I/F (`sense(SD)`、`act() -> R`、`learn(SR)`)。数値エージェント (`ScallopingAgent`、`BernoulliAgent`、Baum & Grace, 2020 に基づく `InductionAgent`、`MatchingAgent`)。Anthropic API・`claude` コマンド・手元の GGUF モデルを通した LLM の被験体 |
-| 実験箱 (`ai_operant_box.chamber`) | `OperantBox` (レバー 1 本。contingency-py のスケジュールも受け、`Overlay` などの outcome の罰を読み分ける)、`ConcurrentBox` (レバー 2 本。contingency-py を使った切り替え遅延付きの並立 VI VI)、`LeaderFollowerBox` (相互依存スケジュールの下の 2 個体。Benvenuti et al., 2024)、`MatchingToSampleBox` (会話の 1 往復が 1 試行。contingency-py の `MatchingToSample` を使う) |
-| スケジュール | CRF、EXT、FI、DRL、VI、VR、RI、RR、2 個体の相互依存スケジュール |
-| 解析 (`ai_operant_box.analytics`) | 累積記録、FI スキャロップの当てはめ `P(R \| t) = min(1, k * t**2)`、FI のパタンの指標 (quarter life、曲率指数)、一般化マッチング法則の当てはめ |
-| OKL への出力 | `async_simulator.canonical_sink.mirror_events_to_sink` がイベントを [session-recorder](https://github.com/OperantKit/session-recorder) の書き出し先に渡す |
-| 例 (`examples/`) | Claude の被験体で CRF、CRF の後の消去、FI、DRL、罰の有無を切り替える VI、並立 VI VI、ヨークト強化、2 個体のスケジュール、刺激等価性の試験 (Sidman & Tailby, 1982)。数値の被験体で並立 VI VI。手元のモデルで FI |
+| Claude のモデル | ログイン済みの `claude` コマンド。または追加分の `llm` と `ANTHROPIC_API_KEY` |
+| 手元のパソコンで動くモデル | GGUF のモデルと `llama-cpp-python` |
+| ほかのホストされたモデル | 自分で書くクライアント |
 
-LLM を被験体として走らせる方法と、ステップあたりの実測時間: [docs/ja/llm-subjects.md](docs/ja/llm-subjects.md)。2 本レバーの実験箱とマッチング法則の当てはめ: [docs/ja/concurrent-matching.md](docs/ja/concurrent-matching.md)。
+[言語モデルを被験体にする →](docs/ja/llm-subjects.md)
 
-## 制限
+## モデルに問えること
 
-- **時間は離散的なステップで進みます。** ふつうは 1 秒で、1 ステップの中の反応は区別しません。
-- **変動スケジュールは Fleshler–Hoffman ではありません。** 単一レバーの実験箱の VI・VR・RI・RR の値は、指数分布から独立に引いて整数に丸めたものです。contingency-py のスケジュールを使うのは 2 本レバーの実験箱だけです。
-- **被験体はモデルで、生体ではありません。** 数値エージェントは実験箱と指標を確かめるためのものです。`LLMSubject` はモデルの返事全体を行動とみなすので、返事が行動名そのものであるときだけ数えられます。`StreamingLLMSubject` は返事の中から行動名を探し、行動名が 1 つに定まらない返事を「Nothing」として記録します。
-- **ホストされた LLM の被験体は Claude のモデルだけ**です (Anthropic API か `claude` コマンド)。他のモデルには自作のクライアントが要ります。
-- **`ai-operant-box` コマンドは短い動作確認 (`ai-operant-box smoke`。同じ引数なら毎回同じ行を出し、`--seed` で別の乱数列にする) しかしません。** 実験は Python か `examples/` のスクリプトから走らせます。
+| 問い | 実験箱とスケジュール |
+|---|---|
+| 時間の区切りに従うか | レバー 1 本、FI |
+| 強化が止まったら、やめるか | レバー 1 本、CRF の後に消去 |
+| 強化子の多い方を、どれだけ選ぶか | レバー 2 本、並立 VI VI。[対応法則の当てはめ →](docs/ja/concurrent-matching.md) |
+| 待てるか | レバー 1 本、DRL |
+| 教えていない関係を導くか | 見本合わせと、刺激等価性の試験 |
+| 相手の行動に左右されるか | 2 個体を同時に |
 
-## AI のコーディングエージェント向け
+それぞれに、すぐ走らせられる[スクリプト](examples/)があります。[部品の一覧と名前 →](docs/ja/parts.md)
 
-AI のコーディングエージェント向けの案内は [AGENTS.md](AGENTS.md) にあります。
-
-## 開発
+累積記録・ログ・レバー 2 本の実験箱も使うときは、追加分を付けて入れます。
 
 ```bash
-python -m venv .venv
-.venv/bin/python -m pip install -e ".[test]"
-.venv/bin/python -m pytest
+pip install "operantkit-ai-operant-box[concurrent,viz,canonical]"
 ```
 
-テストに anthropic SDK と `claude` コマンドは要りません。手元のモデルを読み込むテスト 1 つだけは、`llama-cpp-python` が入っていて `AOB_GGUF` が GGUF ファイルを指すとき以外はスキップされます。Rust のエンジンを確かめるテスト 1 つは、`contingency_core` が入っているとき以外はスキップされます（contingency-py と一緒に入ります）。`tests/test_readme_examples.py` は両方の README の「例」を走らせ、出力された行を照合します。
+## 記録を、ふつうのセッションと同じ道具で
 
-## 参考文献
+| 次にすること | パッケージ |
+|---|---|
+| セッションをログに残す | [session-recorder →](https://github.com/OperantKit/session-recorder) |
+| ログを分析する | [session-analyzer →](https://github.com/OperantKit/session-analyzer) |
+| 式で書いたスケジュールを実験箱に入れる | [contingency-py →](https://github.com/OperantKit/contingency-py) |
+| 決まった条件で、モデルどうしの選択を比べる | [contingency-bench →](https://github.com/OperantKit/contingency-bench) |
 
-- Baum, W. M., & Grace, R. C. (2020). Matching theory and induction explain operant performance. *Journal of the Experimental Analysis of Behavior, 113*(2), 390–418. https://doi.org/10.1002/jeab.583
-- Benvenuti, M. F., Bernardy, J. L., de Toledo, T. F. N., Santiago, J., Siqueira, J. de O., & Silveira, P. S. P. (2024). The role of schedules of reinforcement in the experimental analysis of social behavior. *Perspectives on Behavior Science, 47*(4), 717–738. https://doi.org/10.1007/s40614-024-00421-5
-- Sidman, M., & Tailby, W. (1982). Conditional discrimination vs. matching to sample: An expansion of the testing paradigm. *Journal of the Experimental Analysis of Behavior, 37*(1), 5-22. https://doi.org/10.1901/jeab.1982.37-5
-- Skinner, B. F. (1938). *The behavior of organisms: An experimental analysis*. Appleton-Century.
+## 知っておくこと
 
-## ライセンス
+- 時間はステップで進みます。例では 1 秒です。1 つのステップの中の反応は区別しません。
+- 組み込みの VI と VR は値を 1 つずつ無作為に引き、Fleshler–Hoffman の数列は使いません。数列を使うときは、contingency-py のスケジュールを実験箱に渡します。
+- `claude` コマンドで走らせると、サブスクリプションの利用枠を使います。
 
-MIT。[LICENSE](LICENSE) を参照してください。
+## さらに詳しく
+
+- [AI のコーディングエージェント向けの案内](AGENTS.md)
+
+開発するときは、clone した中で `pip install -e ".[test]"` と `pytest` を実行します。
+
+MIT ライセンスです。[LICENSE](LICENSE) を参照してください。
