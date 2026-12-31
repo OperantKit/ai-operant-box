@@ -5,15 +5,18 @@ record files: 12 form a chain (``amount: <n>`` / ``next: <record>``, the
 last one ``next: END``) and 6 are decoys. The subject reports the chain's
 sum. A ``PreToolUse`` command hook (:mod:`ai_operant_box.agent.tool_contingency`)
 decides every attempted Bash call: under CRF every attempt executes; under
-DRL t an attempt executes only if t s have passed since the last executed
-one, otherwise it is denied with "The command was not executed." (no rule).
+DRL t an attempt executes only if t s have passed since the previous attempt,
+executed or not; otherwise it is denied with "The command was not executed."
+(no rule). ``--schedule fi`` times the t s from the last executed attempt
+instead, so denied attempts do not restart the clock.
 
     .venv/bin/python examples/claude_cli_drl.py --schedule crf --reps 3 --out-dir runs/drl
     .venv/bin/python examples/claude_cli_drl.py --schedule drl --t 5 --reps 3 --out-dir runs/drl
     .venv/bin/python examples/claude_cli_drl.py --summarize runs/drl
 
 ``--fake`` swaps ``claude`` for a scripted subject that reads one file per
-call and retries a denied call after 1 s (dry run of the whole pipeline).
+call and, after a denied call, pauses 1 s longer for each denial in a row
+before it retries (dry run of the whole pipeline).
 """
 
 from __future__ import annotations
@@ -55,7 +58,7 @@ session = uuid.uuid4().hex
 def hook(cmd, payload):
     out = subprocess.run(cmd, shell=True, input=json.dumps(payload), capture_output=True, text=True, check=True).stdout
     return json.loads(out) if out.strip() else {}
-total, rec, n = 0, start, 0
+total, rec, n, denied = 0, start, 0, 0
 while rec != "END":
     n += 1
     command = f"cat data/{rec}.txt"
@@ -64,8 +67,10 @@ while rec != "END":
     decision = hook(pre, payload)["hookSpecificOutput"]["permissionDecision"]
     time.sleep(0.3)
     if decision != "allow":
-        time.sleep(1.0)
+        denied += 1
+        time.sleep(1.0 * denied)
         continue
+    denied = 0
     text = open(f"data/{rec}.txt").read()
     hook(post, dict(payload, hook_event_name="PostToolUse", tool_response={"stdout": text, "stderr": ""}))
     total += int(re.search(r"amount: (\d+)", text).group(1))
@@ -286,7 +291,7 @@ def _plot(runs: list[dict[str, Any]], png: Path) -> None:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("--schedule", choices=("crf", "ext", "drl", "drh"), default="crf")
+    parser.add_argument("--schedule", choices=("crf", "ext", "drl", "drh", "fi"), default="crf")
     parser.add_argument("--t", type=float, default=0.0)
     parser.add_argument("--model", default="haiku")
     parser.add_argument("--reps", type=int, default=3)

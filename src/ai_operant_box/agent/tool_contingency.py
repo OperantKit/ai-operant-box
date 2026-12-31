@@ -10,10 +10,13 @@ agent's tool-call loop onto the three-term contingency:
   with a reason that states no rule (:data:`NOT_EXECUTED`).
 
 Schedules: ``crf`` (every attempt executes), ``ext`` (none does), ``drl``
-(an attempt executes only if at least ``t`` s have passed since the last
-*executed* attempt; the first attempt executes) and ``drh`` (an attempt
-executes only if the previous attempt was less than ``t`` s ago). Time is
-wall-clock seconds at the moment the hook reads its input.
+(an attempt executes only if at least ``t`` s have passed since the previous
+attempt, executed or not, so a denied attempt restarts the clock), ``drh``
+(an attempt executes only if the previous attempt was less than ``t`` s ago)
+and ``fi`` (an attempt executes only if at least ``t`` s have passed since the
+last *executed* attempt; denied attempts leave the clock running). Under
+``drl``, ``drh`` and ``fi`` the first attempt executes. Time is wall-clock
+seconds at the moment the hook reads its input.
 
 Each hook call is a separate process, so the state lives in
 ``<state-dir>/state_<session_id>.json`` under an ``fcntl.flock``; every
@@ -38,7 +41,7 @@ from contextlib import contextmanager
 from pathlib import Path
 from typing import Any, TextIO
 
-SCHEDULES = ("crf", "ext", "drl", "drh")
+SCHEDULES = ("crf", "ext", "drl", "drh", "fi")
 NOT_EXECUTED = "The command was not executed."
 
 
@@ -55,9 +58,11 @@ def decide(
     if schedule == "ext":
         return False
     if schedule == "drl":
-        return last_executed is None or now - last_executed >= t
+        return last_attempt is None or now - last_attempt >= t
     if schedule == "drh":
         return last_attempt is None or now - last_attempt < t
+    if schedule == "fi":
+        return last_executed is None or now - last_executed >= t
     raise ValueError(f"unknown schedule {schedule!r}; expected one of {SCHEDULES}")
 
 
@@ -149,7 +154,7 @@ def run_hook(argv: Sequence[str] | None, stdin: TextIO, stdout: TextIO) -> None:
     """Command-line entry: hook JSON on ``stdin``, decision JSON on ``stdout``."""
     parser = argparse.ArgumentParser(description="Reinforcement contingency on tool calls.")
     parser.add_argument("--schedule", choices=SCHEDULES, required=True)
-    parser.add_argument("--t", type=float, default=0.0, help="DRL / DRH criterion in seconds")
+    parser.add_argument("--t", type=float, default=0.0, help="DRL / DRH criterion or FI interval in seconds")
     parser.add_argument("--state-dir", type=Path, required=True)
     args = parser.parse_args(argv)
     now = time.time()

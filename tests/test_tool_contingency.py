@@ -48,10 +48,17 @@ def _post(session: str = "s1", use_id: str = "tu1") -> dict:
         ("crf", 0.0, 1.0, None, None, True),
         ("crf", 0.0, 1.0, 0.9, 0.9, True),
         ("ext", 0.0, 1.0, None, None, False),
-        # DRL: the first attempt executes; later ones need t s since the last execution.
+        # DRL: the first attempt executes; later ones need t s since the last attempt,
+        # executed or not.
         ("drl", 5.0, 1.0, None, None, True),
-        ("drl", 5.0, 14.9, 10.0, 14.0, False),
-        ("drl", 5.0, 15.0, 10.0, 14.0, True),
+        ("drl", 5.0, 14.9, 5.0, 10.0, False),
+        ("drl", 5.0, 15.0, 5.0, 10.0, True),
+        ("drl", 5.0, 15.0, 10.0, 14.0, False),
+        # FI: the first attempt executes; later ones need t s since the last execution,
+        # whatever was attempted in between.
+        ("fi", 5.0, 1.0, None, None, True),
+        ("fi", 5.0, 14.9, 10.0, 14.0, False),
+        ("fi", 5.0, 15.0, 10.0, 14.0, True),
         # DRH: executes only when the previous attempt was less than t s ago.
         ("drh", 5.0, 1.0, None, None, True),
         ("drh", 5.0, 14.0, 0.0, 10.0, True),
@@ -71,7 +78,7 @@ def test_drl_denies_with_a_reason_that_states_no_rule(tmp_path: Path) -> None:
     hook = ToolContingency("drl", 5.0, tmp_path)
     first = hook.handle(_pre(use_id="a"), now=100.0)
     second = hook.handle(_pre(use_id="b"), now=102.0)
-    third = hook.handle(_pre(use_id="c"), now=105.5)
+    third = hook.handle(_pre(use_id="c"), now=107.0)
 
     assert first["hookSpecificOutput"]["permissionDecision"] == "allow"
     assert second["hookSpecificOutput"] == {
@@ -90,6 +97,25 @@ def test_drl_denies_with_a_reason_that_states_no_rule(tmp_path: Path) -> None:
     ]
     assert trials[1]["t"] == 102.0
     assert trials[0]["command"] == "cat data/record_01.txt"
+
+
+@pytest.mark.parametrize(
+    ("schedule", "executed"),
+    [
+        # Attempts every 2 s: under DRL each one, executed or not, restarts the 5 s,
+        # so nothing executes until the pause before 113 s.
+        ("drl", [True, False, False, False, False, True]),
+        # Under FI the denied attempts leave the clock running.
+        ("fi", [True, False, False, True, False, True]),
+    ],
+)
+def test_a_denied_attempt_restarts_the_drl_clock_but_not_the_fi_clock(
+    schedule: str, executed: list[bool], tmp_path: Path
+) -> None:
+    hook = ToolContingency(schedule, 5.0, tmp_path)
+    for i, now in enumerate([100.0, 102.0, 104.0, 106.0, 108.0, 113.0]):
+        hook.handle(_pre(use_id=f"u{i}"), now=now)
+    assert [r["executed"] for r in read_trials(tmp_path, "s1")] == executed
 
 
 def test_state_is_kept_per_session(tmp_path: Path) -> None:
