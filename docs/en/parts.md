@@ -9,7 +9,7 @@
 | Schedules | CRF, EXT, FI, DRL, VI, VR, RI, RR, and a dyadic interdependent schedule |
 | Analytics (`ai_operant_box.analytics`) | Cumulative records, the FI scallop fit `P(R \| t) = min(1, k * t**2)`, FI pattern measures (quarter life, index of curvature), and the generalized matching law fit |
 | OKL output | `async_simulator.canonical_sink.mirror_events_to_sink` passes the events to a [session-recorder](https://github.com/OperantKit/session-recorder) sink |
-| Examples (`examples/`) | Claude subjects on CRF, CRF then extinction, FI, DRL, VI with and without punishment, concurrent VI VI, yoked reinforcement, a two-subject schedule, and a stimulus-equivalence test (Sidman & Tailby, 1982); numerical subjects on concurrent VI VI; a Q-learner on concurrent chains (Fantino, 1969), next to the delay-reduction prediction; a local model on FI |
+| Examples (`examples/`) | Claude subjects on CRF, CRF then extinction, FI, DRL, VI with and without punishment, concurrent VI VI, yoked reinforcement, a two-subject schedule, and a stimulus-equivalence test (Sidman & Tailby, 1982); numerical subjects on concurrent VI VI; a Q-learner and a Claude subject on concurrent chains (Fantino, 1969), next to the delay-reduction prediction; a local model on FI |
 
 ## Limitations
 

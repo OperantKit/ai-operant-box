@@ -9,7 +9,7 @@
 | スケジュール | CRF、EXT、FI、DRL、VI、VR、RI、RR、2 個体の相互依存スケジュール |
 | 解析 (`ai_operant_box.analytics`) | 累積記録、FI スキャロップの当てはめ `P(R \| t) = min(1, k * t**2)`、FI のパタンの指標 (quarter life、曲率指数)、一般化マッチング法則の当てはめ |
 | OKL への出力 | `async_simulator.canonical_sink.mirror_events_to_sink` がイベントを [session-recorder](https://github.com/OperantKit/session-recorder) の書き出し先に渡す |
-| 例 (`examples/`) | Claude の被験体で CRF、CRF の後の消去、FI、DRL、罰の有無を切り替える VI、並立 VI VI、ヨークト強化、2 個体のスケジュール、刺激等価性の試験 (Sidman & Tailby, 1982)。数値の被験体で並立 VI VI。Q 学習の被験体で並立連鎖 (Fantino, 1969)、遅延低減の予測値つき。手元のモデルで FI |
+| 例 (`examples/`) | Claude の被験体で CRF、CRF の後の消去、FI、DRL、罰の有無を切り替える VI、並立 VI VI、ヨークト強化、2 個体のスケジュール、刺激等価性の試験 (Sidman & Tailby, 1982)。数値の被験体で並立 VI VI。Q 学習の被験体と Claude の被験体で並立連鎖 (Fantino, 1969)、遅延低減の予測値つき。手元のモデルで FI |
 
 ## 制限
 
