@@ -9,7 +9,7 @@
 | Schedules | CRF, EXT, FI, DRL, VI, VR, RI, RR, and a dyadic interdependent schedule |
 | Analytics (`ai_operant_box.analytics`) | Cumulative records, the FI scallop fit `P(R \| t) = min(1, k * t**2)`, FI pattern measures (quarter life, index of curvature), and the generalized matching law fit |
 | OKL output | `async_simulator.canonical_sink.mirror_events_to_sink` passes the events to a [session-recorder](https://github.com/OperantKit/session-recorder) sink |
-| Examples (`examples/`) | Claude subjects on CRF, CRF then extinction, FI, DRL, VI with and without punishment, concurrent VI VI, yoked reinforcement, a two-subject schedule, and a stimulus-equivalence test (Sidman & Tailby, 1982); numerical subjects on concurrent VI VI; a local model on FI |
+| Examples (`examples/`) | Claude subjects on CRF, CRF then extinction, FI, DRL, VI with and without punishment, concurrent VI VI, yoked reinforcement, a two-subject schedule, and a stimulus-equivalence test (Sidman & Tailby, 1982); numerical subjects on concurrent VI VI; a Q-learner on concurrent chains (Fantino, 1969), next to the delay-reduction prediction; a local model on FI |
 
 ## Limitations
 
@@ -27,4 +27,5 @@ The anthropic SDK and the `claude` command are not needed for the tests; the one
 
 - Baum, W. M., & Grace, R. C. (2020). Matching theory and induction explain operant performance. *Journal of the Experimental Analysis of Behavior, 113*(2), 390–418. https://doi.org/10.1002/jeab.583
 - Benvenuti, M. F., Bernardy, J. L., de Toledo, T. F. N., Santiago, J., Siqueira, J. de O., & Silveira, P. S. P. (2024). The role of schedules of reinforcement in the experimental analysis of social behavior. *Perspectives on Behavior Science, 47*(4), 717–738. https://doi.org/10.1007/s40614-024-00421-5
+- Fantino, E. (1969). Choice and rate of reinforcement. *Journal of the Experimental Analysis of Behavior, 12*(5), 723–730. https://doi.org/10.1901/jeab.1969.12-723
 - Sidman, M., & Tailby, W. (1982). Conditional discrimination vs. matching to sample: An expansion of the testing paradigm. *Journal of the Experimental Analysis of Behavior, 37*(1), 5-22. https://doi.org/10.1901/jeab.1982.37-5
