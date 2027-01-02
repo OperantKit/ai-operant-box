@@ -1,4 +1,4 @@
-"""Minimal CLI entry point for ``ai-operant-box``.
+"""Minimal CLI entry point for ``operantkit-aibox``.
 
 Currently exposes only ``--version`` and a ``smoke`` subcommand that runs a
 short deterministic scallop-agent session and prints the response count.
@@ -23,7 +23,7 @@ from ai_operant_box.chamber.schedule import FixedInterval
 
 def _build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
-        prog="ai-operant-box",
+        prog="operantkit-aibox",
         description="LLM-as-subject operant chamber simulator (scaffold CLI).",
     )
     parser.add_argument("--version", action="store_true", help="Print version and exit.")
@@ -59,7 +59,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     args = parser.parse_args(argv)
 
     if args.version:
-        print(f"ai-operant-box {_read_version()}")
+        print(f"operantkit-aibox {_read_version()}")
         return 0
 
     if args.command == "smoke":

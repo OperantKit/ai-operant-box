@@ -62,7 +62,7 @@ def test_cli_version():
         text=True,
         check=True,
     )
-    assert "ai-operant-box" in result.stdout
+    assert "operantkit-aibox" in result.stdout
 
 
 def test_cli_smoke_subcommand():

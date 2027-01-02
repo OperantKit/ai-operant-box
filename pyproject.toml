@@ -85,7 +85,7 @@ dev = [
 ]
 
 [project.scripts]
-ai-operant-box = "ai_operant_box.cli:main"
+operantkit-aibox = "ai_operant_box.cli:main"
 
 [project.urls]
 Homepage = "https://github.com/OperantKit"
